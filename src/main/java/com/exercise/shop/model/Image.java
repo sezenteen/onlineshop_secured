@@ -1,0 +1,28 @@
+package com.exercise.shop.model;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.sql.Blob;
+
+
+@Entity
+@Table(name = "image")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class Image extends BaseEntity{
+    private String fileName;
+    private String fileType;
+    @Lob
+    private Blob image;
+    private String downloadUrl;
+
+    @ManyToOne
+    @JoinColumn(name = "product_id")
+    private Product product;
+}

@@ -15,7 +15,11 @@ import java.sql.Blob;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class Image extends BaseEntity{
+public class Image{
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
     private String fileName;
     private String fileType;
     @Lob

@@ -1,24 +1,31 @@
 package com.exercise.shop.service.product;
 
+import com.exercise.shop.dto.ImageDto;
+import com.exercise.shop.dto.ProductDto;
 import com.exercise.shop.exceptions.ProductNotFoundException;
 import com.exercise.shop.exceptions.ResourceNotFoundException;
 import com.exercise.shop.model.Category;
+import com.exercise.shop.model.Image;
 import com.exercise.shop.model.Product;
 import com.exercise.shop.repository.CategoryRepository;
 import com.exercise.shop.repository.ProductRepository;
 import com.exercise.shop.request.AddProductRequest;
 import com.exercise.shop.request.ProductUpdateRequest;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class ProductService implements IProductService{
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final ModelMapper modelMapper;
+    private final ImageRepository imageRepository;
 
     @Override
     public Product addProduct(AddProductRequest request) {
@@ -111,5 +118,15 @@ public class ProductService implements IProductService{
     @Override
     public Long countProductsByBrandAndName(String brand, String name) {
         return productRepository.countByBrandAndName(brand, name);
+    }
+
+    public ProductDto convertToDto(Product product) {
+        ProductDto productDto = modelMapper.map(product, ProductDto.class);
+        List<Image> images = imageRepository.findByProductId(product.getId());
+        List<Image> imageDtos = images.stream()
+                .map(image -> modelMapper.map(image, Image.class))
+                .toList();
+        productDto.setImages(imageDtos);
+        return productDto;
     }
 }
